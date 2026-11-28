@@ -1,0 +1,59 @@
+# Lab 6: ciągła integracja pipeline'u ML z lab. 5 (GitHub Actions)
+name: CI
+
+# Zadanie 1: wyzwalacze - push do main i każdy pull request
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # Obraz z lab. 5 (Dockerfile) budowany i publikowany w GHCR,
+  # bo lokalny obraz ium-lab05-train nie istnieje na maszynie GitHuba
+  image:
+    name: Obraz Docker z lab. 5
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image: ${{ steps.tag.outputs.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Nazwa obrazu (GHCR wymaga małych liter)
+        id: tag
+        run: echo "image=ghcr.io/${GITHUB_REPOSITORY,,}-train:${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - name: Logowanie do GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Budowanie i publikacja obrazu
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ steps.tag.outputs.image }}
+
+  # Testy w kontenerze z obrazu z lab. 5 (to samo środowisko co lokalnie)
+  test:
+    name: Testy w kontenerze
+    needs: image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    container:
+      image: ${{ needs.image.outputs.image }}
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Testy jednostkowe (pytest)
+        run: python -m pytest -v

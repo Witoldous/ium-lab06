@@ -16,3 +16,5 @@ models/
 visualize/
 docker-compose.yml
 README.md
+# lab. 6: workflow CI nie jest potrzebny w obrazie
+.github/
