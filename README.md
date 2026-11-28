@@ -2,6 +2,8 @@
 
 [![CI](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml/badge.svg)](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml)
 
+Odznaka pokazuje wynik ostatniego przebiegu workflow na gałęzi `main` (kliknięcie otwiera historię przebiegów).
+
 Pipeline ML z lab. 5 (zbiór wine, `StandardScaler` + `LogisticRegression`) uruchamiany automatycznie
 przy każdym pushu do `main` i przy każdym pull requeście.
 
