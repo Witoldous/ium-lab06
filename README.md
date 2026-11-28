@@ -1,24 +1,29 @@
-# IUM – Lab 5: konteneryzacja pipeline'u ML
+# IUM – Lab 6: ciągła integracja (GitHub Actions)
 
-Pipeline z lab. 3 (zbiór wine, `StandardScaler` + `LogisticRegression`) w kontenerze, uruchamiany
-przez Docker Compose razem z drugą usługą, która serwuje wyniki treningu.
+[![CI](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml/badge.svg)](https://github.com/Witoldous/ium-lab06/actions/workflows/ci.yml)
+
+Pipeline ML z lab. 5 (zbiór wine, `StandardScaler` + `LogisticRegression`) uruchamiany automatycznie
+przy każdym pushu do `main` i przy każdym pull requeście.
 
 ```
-Dockerfile           # obraz train: python:3.11-slim, zależności przez uv (multi-stage)
-docker-compose.yml   # usługi train i visualize, wolumeny, limity, depends_on
-.env.train           # konfiguracja usługi train (env_file)
-.env.visualize       # konfiguracja usługi visualize (env_file)
-.dockerignore        # .venv, .git, data/, models/ poza kontekstem budowania
-src/pipeline.py      # data_prep -> train -> evaluate + endpoint /status na porcie 5000
-src/data_prep.py, src/train.py, src/evaluate.py   # moduły z lab. 3
-visualize/           # serwer HTTP z katalogiem models/, przy starcie sprawdza http://train:5000/status
+.github/workflows/ci.yml   # workflow CI
+Dockerfile                 # obraz z lab. 5 (python:3.11-slim + zależności z requirements.txt)
+src/                       # data_prep.py, train.py, evaluate.py, pipeline.py
+tests/                     # testy pytest
 ```
+
+Przebieg workflow:
+
+1. **Obraz Docker z lab. 5** – budowanie obrazu z `Dockerfile` (cache warstw z zależnościami,
+   klucz z hasha `requirements.txt`) i publikacja w GHCR.
+2. **Testy i trening w kontenerze** – job w kontenerze z tym obrazem: `pytest` → przygotowanie
+   danych → trening (sekret `API_KEY`) → ewaluacja → `model.pkl` jako artefakt `model`.
+
+Wytrenowany model można pobrać z zakładki *Actions* (sekcja *Artifacts* przebiegu).
+
+Lokalnie (jak w lab. 5):
 
 ```bash
-docker build -t ium-lab05-train .            # sam obraz (zad. 1)
-docker compose up --build                    # trening + serwer wyników
-open http://localhost:8080                   # models/model.joblib, models/wyniki.txt
-docker stats                                 # limit 512 MiB i 1,5 CPU usługi train
+docker compose up --build
 docker compose run --rm --no-deps train pytest -q
-docker compose down
 ```

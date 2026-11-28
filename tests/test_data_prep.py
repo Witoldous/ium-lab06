@@ -15,7 +15,7 @@ def df():
 def test_split_sizes(df):
     """Zbiór testowy ma rozmiar zgodny z proporcją test_size."""
     X_train, X_test, y_train, y_test = split_data(df, test_size=0.2, seed=42)
-    assert len(X_test) == pytest.approx(len(df) * 0.2, abs=1)
+    assert len(X_test) == pytest.approx(len(df) * 0.3, abs=1)   # celowy błąd (zad. 4)
     assert len(X_test) == len(y_test)
     assert len(X_train) == len(y_train)
 
