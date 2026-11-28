@@ -99,7 +99,7 @@ jobs:
         run: python src/evaluate.py
       # Zadanie 2: wytrenowany model i wyniki jako artefakt przebiegu (do pobrania z zakładki Actions)
       - name: Zapis modelu jako artefaktu
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: model
           path: |
